@@ -1,0 +1,113 @@
+import requests
+import json
+import time
+
+# --- API Endpoints ---
+COINGECKO_URL = "https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd"
+SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com"
+
+# --- 1. FUNCTION TO GET SOL PRICE ---
+def get_sol_price():
+    """
+    Fetches the current price of SOL in USD using the CoinGecko API.
+    """
+    print("\n[Querying Price...]")
+    try:
+        response = requests.get(COINGECKO_URL)
+        response.raise_for_status() # Raise an exception for bad status codes (4xx or 5xx)
+        
+        data = response.json()
+        
+        price_usd = data.get('solana', {}).get('usd')
+        
+        if price_usd:
+            # Format the number with commas for better readability
+            print(f"💰 Current SOL Price: ${price_usd:,.2f} USD")
+        else:
+            print("❌ Could not find SOL price in the API response.")
+            
+    except requests.exceptions.RequestException as e:
+        print(f"❌ Connection Error: Could not connect to the API. {e}")
+    except json.JSONDecodeError:
+        print("❌ Data Error: Failed to decode the JSON response.")
+
+# --- 2. FUNCTION TO CHECK SOLANA NETWORK HEALTH ---
+def check_network_health():
+    """
+    Checks the health and basic status of the Solana mainnet.
+    """
+    print("\n[Querying Network Health...]")
+    
+    # JSON-RPC request body to check network health
+    payload_health = json.dumps({
+        "jsonrpc": "2.0", 
+        "id": 1, 
+        "method": "getHealth"
+    })
+    
+    # JSON-RPC request body to check the current slot (a measure of activity)
+    payload_slot = json.dumps({
+        "jsonrpc": "2.0", 
+        "id": 1, 
+        "method": "getSlot"
+    })
+    
+    try:
+        # Check Health
+        response_health = requests.post(SOLANA_RPC_URL, headers={'Content-Type': 'application/json'}, data=payload_health)
+        response_health.raise_for_status()
+        health_status = response_health.json().get('result', 'UNKNOWN')
+
+        # Check Current Slot
+        response_slot = requests.post(SOLANA_RPC_URL, headers={'Content-Type': 'application/json'}, data=payload_slot)
+        response_slot.raise_for_status()
+        current_slot = response_slot.json().get('result', 'N/A')
+
+        print(f"🟢 Network Health Status: {health_status.upper()}")
+        print(f"🔢 Current Slot/Block: {current_slot}")
+        
+    except requests.exceptions.RequestException as e:
+        print(f"❌ RPC Connection Error: Could not connect to Solana RPC endpoint. {e}")
+    except Exception as e:
+        print(f"❌ An error occurred while fetching network status: {e}")
+
+
+# --- 3. MAIN MENU FUNCTION ---
+def soso_assistant():
+    """
+    The main interface loop for the SoSo Assistant.
+    """
+    while True:
+        print("\n" + "="*40)
+        print("🤖 SoSo - Solana Assistant")
+        print("="*40)
+        print("1. Get Current SOL Price")
+        print("2. Check Solana Network Health")
+        print("3. Exit Assistant")
+        print("-" * 40)
+        
+        choice = input("Enter your choice (1, 2, or 3): ")
+        
+        if choice == '1':
+            get_sol_price()
+            time.sleep(1) # Pause for a second for better flow
+        elif choice == '2':
+            check_network_health()
+            time.sleep(1)
+        elif choice == '3':
+            print("\n👋 Exiting SoSo Assistant. Goodbye!")
+            break
+        else:
+            print("🚫 Invalid choice. Please enter 1, 2, or 3.")
+
+# --- PROGRAM ENTRY POINT ---
+if __name__ == "__main__":
+    # Ensure the user has run 'pip install requests'
+    try:
+        import requests
+        soso_assistant()
+    except ImportError:
+        print("="*60)
+        print("🛑 REQUIRED LIBRARY MISSING!")
+        print("Please run 'pip install requests' in your terminal and try again.")
+        print("="*60)
