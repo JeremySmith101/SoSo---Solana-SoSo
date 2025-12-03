@@ -2,6 +2,8 @@ import requests
 import json
 import time
 
+
+
 # --- API Endpoints ---
 COINGECKO_URL = "https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd"
 SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com"
